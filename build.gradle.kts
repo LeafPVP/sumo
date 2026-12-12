@@ -28,5 +28,5 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
-    compileOnly("dev.giqnt.leafpvp:leafpvp-duel-api:1.0.0-SNAPSHOT")
+    compileOnly("dev.giqnt.leafpvp:leafpvp-duel-api:2.0.0-SNAPSHOT")
 }

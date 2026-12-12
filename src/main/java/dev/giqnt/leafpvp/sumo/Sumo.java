@@ -4,6 +4,7 @@ import dev.giqnt.leafpvp.duel.api.Minigame;
 import dev.giqnt.leafpvp.duel.api.MinigameContext;
 import dev.giqnt.leafpvp.duel.api.MinigameMatch;
 import dev.giqnt.leafpvp.duel.api.PartyRule;
+import dev.giqnt.leafpvp.duel.api.QueueRule;
 import dev.giqnt.leafpvp.duel.api.TeamRule;
 import java.io.IOException;
 import java.util.HashSet;
@@ -74,8 +75,8 @@ public class Sumo implements Minigame, Listener {
     }
 
     @Override
-    public int queueSize() {
-        return 2;
+    public QueueRule queueRule() {
+        return QueueRule.fixed(2);
     }
 
     @Override

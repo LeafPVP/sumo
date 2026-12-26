@@ -84,7 +84,7 @@ public class SumoMatch implements MinigameMatch {
         if (status != Status.WAITING) return;
         alive.addAll(present);
         status = Status.COUNTDOWN;
-        countdown = context.startCountdown(() -> status = Status.PLAYING);
+        countdown = context.startCountdownWithCosmetics(() -> status = Status.PLAYING);
     }
 
     @Override

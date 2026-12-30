@@ -46,6 +46,7 @@ public class SumoMatch implements MinigameMatch {
     private final Location center;
     private final Map<UUID, Location> spawns = new HashMap<>();
     private final Set<UUID> alive = new HashSet<>();
+    private final SumoStats stats = new SumoStats();
     private @Nullable Countdown countdown;
     private Status status = Status.WAITING;
 
@@ -83,8 +84,12 @@ public class SumoMatch implements MinigameMatch {
     public void onReady(final Set<UUID> present) {
         if (status != Status.WAITING) return;
         alive.addAll(present);
+        stats.start(present, context.teams());
         status = Status.COUNTDOWN;
-        countdown = context.startCountdownWithCosmetics(() -> status = Status.PLAYING);
+        countdown = context.startCountdownWithCosmetics(() -> {
+            status = Status.PLAYING;
+            stats.startFight();
+        });
     }
 
     @Override
@@ -111,6 +116,10 @@ public class SumoMatch implements MinigameMatch {
                 && !Objects.equals(teamOf(attacker.getUniqueId()), teamOf(victim.getUniqueId()));
     }
 
+    void onHit(final Player attacker, final Player victim) {
+        stats.hit(attacker.getUniqueId(), victim.getUniqueId());
+    }
+
     void onMove(final PlayerMoveEvent e) {
         final Player player = e.getPlayer();
         final UUID uuid = player.getUniqueId();
@@ -129,6 +138,7 @@ public class SumoMatch implements MinigameMatch {
             case PLAYING -> {
                 if (to.getY() < spec.fallY()) {
                     spectate(player);
+                    stats.fall(uuid);
                     eliminate(player);
                 }
             }
@@ -138,6 +148,7 @@ public class SumoMatch implements MinigameMatch {
 
     private void eliminate(final Player player) {
         alive.remove(player.getUniqueId());
+        stats.eliminate(player.getUniqueId());
         audience().sendMessage(mini("<gray><player> 탈락!", Placeholder.unparsed("player", player.getName())));
         final Set<List<UUID>> teams = aliveTeams();
         if (teams.size() <= 1) {
@@ -151,6 +162,7 @@ public class SumoMatch implements MinigameMatch {
         if (countdown != null) {
             countdown.cancel();
         }
+        stats.save(context);
         final int winnerTeam = winners == null ? -1 : context.teams().indexOf(winners);
         context.end(winnerTeam < 0 ? null : winnerTeam);
     }

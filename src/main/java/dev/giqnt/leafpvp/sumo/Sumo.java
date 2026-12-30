@@ -5,9 +5,11 @@ import dev.giqnt.leafpvp.duel.api.MinigameContext;
 import dev.giqnt.leafpvp.duel.api.MinigameMatch;
 import dev.giqnt.leafpvp.duel.api.PartyRule;
 import dev.giqnt.leafpvp.duel.api.QueueRule;
+import dev.giqnt.leafpvp.duel.api.RoundStat;
 import dev.giqnt.leafpvp.duel.api.TeamRule;
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -90,6 +92,11 @@ public class Sumo implements Minigame, Listener {
     }
 
     @Override
+    public List<RoundStat> roundStats() {
+        return SumoStats.DECLARED;
+    }
+
+    @Override
     public MinigameMatch start(final MinigameContext context) {
         if (logger == null) throw new IllegalStateException("Sumo is not enabled");
         final SumoMatch match = new SumoMatch(context, readSpec(context, logger));
@@ -115,6 +122,18 @@ public class Sumo implements Minigame, Listener {
             return;
         }
         e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHit(final EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Player victim) || !(e.getDamager() instanceof Player attacker)) return;
+        final SumoMatch match = matches.get(victim.getWorld());
+        if (match != null && !isInDamageCooldown(victim)) match.onHit(attacker, victim);
+    }
+
+    // the server's own check: during it a hit still fires the event, since the last one did 0 damage, but moves nobody
+    private static boolean isInDamageCooldown(final Player victim) {
+        return victim.getNoDamageTicks() > victim.getMaximumNoDamageTicks() / 2f;
     }
 
     @EventHandler(ignoreCancelled = true)
